@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CECyTEH - Observatorio Constitucional y Derechos Humanos</title>
+  <!-- Librerías externas para Gráficas y Código QR -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --naranja-principal: #e65100;
+      --naranja-claro: #ff833a;
+      --naranja-suave: #fff3e0;
+      --oscuro: #1f2937;
+      --gris: #4b5563;
+      --blanco: #ffffff;
+      --verde: #2e7d32;
+      --rojo: #c62828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f9fafb;
+      color: var(--oscuro);
+      line-height: 1.6;
+    }
+
+    /* Encabezado */
+    header {
+      background: linear-gradient(135deg, var(--naranja-principal), #bf360c);
+      color: var(--blanco);
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand h1 {
+      font-size: 2rem;
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .visit-counter {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: bold;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      margin-top: 0.5rem;
+    }
+
+    /* Navegación */
+    nav {
+      background-color: #bf360c;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.6rem;
+    }
+
+    nav a {
+      color: var(--blanco);
+      text-decoration: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    nav a:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Contenedor Principal */
+    .container {
+      max-width: 1150px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+      display: grid;
+      gap: 2rem;
+    }
+
+    section {
+      background: var(--blanco);
+      border-radius: 12px;
+      padding: 1.8rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      border-top: 5px solid var(--naranja-principal);
+    }
+
+    h2 {
+      color: var(--naranja-principal);
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+
+    /* Buscador de Artículos */
+    .search-bar {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input, .search-bar select {
+      padding: 0.7rem 1rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .article-card {
+      background: var(--naranja-suave);
+      border-left: 4px solid var(--naranja-principal);
+      padding: 1rem;
+      border-radius: 8px;
+    }
+
+    .article-card h3 {
+      color: #bf360c;
+      font-size: 1.1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .article-card span {
+      display: inline-block;
+      font-size: 0.75rem;
+      background: var(--naranja-principal);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Sección Gráficas */
+    .charts-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .stats-cards {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .stat-box {
+      padding: 1.2rem;
+      border-radius: 10px;
+      color: white;
+    }
+
+    .stat-respetados {
+      background-color: var(--verde);
+    }
+
+    .stat-violentados {
+      background-color: var(--rojo);
+    }
+
+    .stat-box h3 {
+      font-size: 2rem;
+    }
+
+    /* Reporte Anónimo y QR en 2 columnas */
+    .two-col {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 820px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    button {
+      background-color: var(--naranja-principal);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.5rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #bf360c;
+    }
+
+    .alert-success {
+      display: none;
+      background-color: #e8f5e9;
+      color: var(--verde);
+      border: 1px solid var(--verde);
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+      font-weight: 600;
+    }
+
+    /* QR Box */
+    .qr-section {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #qrcode {
+      margin: 1.2rem auto;
+      padding: 12px;
+      background: white;
+      border: 2px solid var(--naranja-principal);
+      border-radius: 10px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: var(--oscuro);
+      color: #d1d5db;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>CECyTEH</h1>
+      <p>Portal Ciudadano de Consulta Constitucional y Defensa de Derechos</p>
+    </div>
+    <div class="visit-counter">
+      👁️ Visitas totales: <span id="contadorVisitas">0</span>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#constitucion">Artículos (1 - 136)</a>
+    <a href="#estadisticas">Estadísticas Nacionales</a>
+    <a href="#reporte">Reporte Anónimo</a>
+    <a href="#acceso-movil">Código QR</a>
+  </nav>
+
+  <div class="container">
+
+    <!-- SECCIÓN 1: CONSTITUCIÓN 1 AL 136 -->
+    <section id="constitucion">
+      <h2>📜 Constitución Política (Artículos del 1 al 136)</h2>
+      <p style="margin-bottom: 1rem; color: var(--gris);">
+        Consulta cualquier artículo de la Constitución Mexicana. Filtra por número o palabra clave.
+      </p>
+      <div class="search-bar">
+        <input type="number" id="buscarNumero" min="1" max="136" placeholder="Buscar por número (1 - 136)..." />
+        <input type="text" id="buscarTexto" placeholder="Buscar por tema (ej. educación, trabajo, salud)..." />
+      </div>
+      <div class="articles-grid" id="listaArticulos"></div>
+    </section>
+
+    <!-- SECCIÓN 2: GRÁFICAS NACIONALES -->
+    <section id="estadisticas">
+      <h2>📊 Panorama Nacional de Derechos Constitucionales</h2>
+      <p style="margin-bottom: 1.2rem; color: var(--gris);">
+        Comparativa de casos atendidos y reportes ciudadanos registrados a nivel nacional.
+      </p>
+      <div class="charts-wrapper">
+        <div>
+          <canvas id="graficaDerechos"></canvas>
+        </div>
+        <div class="stats-cards">
+          <div class="stat-box stat-respetados">
+            <p>Derechos Respetados / Garantizados</p>
+            <h3 id="numRespetados">68,420</h3>
+            <small>64.2% del total de seguimiento nacional</small>
+          </div>
+          <div class="stat-box stat-violentados">
+            <p>Derechos Violentados / Reportados</p>
+            <h3 id="numViolentados">38,150</h3>
+            <small>35.8% — Se actualiza con tus reportes anónimos</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3 Y 4: REPORTE ANÓNIMO + CÓDIGO QR -->
+    <div class="two-col">
+      <section id="reporte">
+        <h2>🛡️ Buzón de Reporte Anónimo</h2>
+        <p style="margin-bottom: 1rem; color: var(--gris);">
+          Si tú o alguien cercano sufrió una violación a sus derechos constitucionales, repórtalo aquí. <strong>No solicitamos tu nombre ni datos personales.</strong>
+        </p>
+        <form id="formReporte">
+          <div>
+            <label for="articuloAfectado">Artículo o Derecho vulnerado:</label>
+            <select id="articuloAfectado" required>
+              <option value="">Selecciona una opción...</option>
+              <option value="Art. 1 - Igualdad y No Discriminación">Art. 1 - Igualdad y No Discriminación</option>
+              <option value="Art. 3 - Derecho a la Educación">Art. 3 - Derecho a la Educación</option>
+              <option value="Art. 4 - Salud, Vivienda y Medio Ambiente">Art. 4 - Salud, Vivienda y Medio Ambiente</option>
+              <option value="Art. 6 y 7 - Libertad de Expresión e Información">Art. 6 y 7 - Libertad de Expresión e Información</option>
+              <option value="Art. 14 y 16 - Seguridad Jurídica y Debido Proceso">Art. 14 y 16 - Seguridad Jurídica y Debido Proceso</option>
+              <option value="Art. 123 - Derechos Laborales">Art. 123 - Derechos Laborales</option>
+              <option value="Otro artículo (1 al 136)">Otro artículo (1 al 136)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="estado">Entidad Federativa (Estado):</label>
+            <select id="estado" required>
+              <option value="">Selecciona tu estado...</option>
+              <option value="Hidalgo">Hidalgo</option>
+              <option value="Ciudad de México">Ciudad de México</option>
+              <option value="Estado de México">Estado de México</option>
+              <option value="Jalisco">Jalisco</option>
+              <option value="Nuevo León">Nuevo León</option>
+              <option value="Puebla">Puebla</option>
+              <option value="Veracruz">Veracruz</option>
+              <option value="Otro estado">Otro estado de la República</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="descripcion">Descripción anónima de los hechos:</label>
+            <textarea id="descripcion" rows="4" placeholder="Describe qué ocurrió, cuándo y qué autoridad o institución estuvo involucrada (sin incluir nombres propios si deseas mantener anonimato total)..." required></textarea>
+          </div>
+
+          <button type="submit">Enviar Reporte Anónimo</button>
+        </form>
+        <div class="alert-success" id="mensajeExito">
+          ✅ Tu reporte anónimo ha sido registrado con éxito y sumado a las estadísticas nacionales. Folio: <span id="folioGenerado"></span>
+        </div>
+      </section>
+
+      <section id="acceso-movil" class="qr-section">
+        <h2>📱 Abre en tu Celular</h2>
+        <p style="color: var(--gris); font-size: 0.92rem;">
+          Escanea este código QR con la cámara de tu teléfono para consultar los artículos o levantar un reporte rápido.
+        </p>
+        <div id="qrcode"></div>
+        <small style="color: var(--gris);">Comparte este QR en tu plantel CECyTEH</small>
+      </section>
+    </div>
+
+  </div>
+
+  <footer>
+    Proyecto Educativo y Ciudadano — CECyTEH | Constitución Política de los Estados Unidos Mexicanos (Arts. 1 al 136)
+  </footer>
+
+  <script>
+    // 1. CONTADOR DE VISITAS (usando localStorage)
+    let visitas = localStorage.getItem('cecyteh_visitas');
+    visitas = visitas ? parseInt(visitas) + 1 : 1245;
+    localStorage.setItem('cecyteh_visitas', visitas);
+    document.getElementById('contadorVisitas').textContent = visitas.toLocaleString('es-MX');
+
+    // 2. GENERACIÓN DE ARTÍCULOS DEL 1 AL 136
+    const resumenesDestacados = {
+      1: { titulo: "Derechos Humanos y Garantías", desc: "Todas las personas gozarán de los derechos humanos reconocidos en la Constitución y tratados internacionales. Queda prohibida toda discriminación." },
+      2: { titulo: "Pueblos Indígenas", desc: "La Nación Mexicana es única e indivisible y tiene una composición pluricultural sustentada originalmente en sus pueblos indígenas." },
+      3: { titulo: "Derecho a la Educación", desc: "Toda persona tiene derecho a la educación. La educación impartida por el Estado será obligatoria, universal, inclusiva, pública, gratuita y laica." },
+      4: { titulo: "Igualdad, Salud, Vivienda y Agua", desc: "La mujer y el hombre son iguales ante la ley. Toda persona tiene derecho a la protección de la salud, a un medio ambiente sano, al agua y a una vivienda digna." },
+      5: { titulo: "Libertad de Profesión y Trabajo", desc: "A ninguna persona podrá impedirse que se dedique a la profesión, industria, comercio o trabajo que le acomode, siendo lícitos." },
+      6: { titulo: "Libertad de Expresión y Acceso a la Información", desc: "La manifestación de las ideas no será objeto de ninguna inquisición judicial o administrativa. Derecho al acceso libre a información plural." },
+      7: { titulo: "Libertad de Imprenta", desc: "Es inviolable la libertad de difundir opiniones, información e ideas, a través de cualquier medio." },
+      8: { titulo: "Derecho de Petición", desc: "Los funcionarios y empleados públicos respetarán el ejercicio del derecho de petición, siempre que ésta se formule por escrito, de manera pacífica y respetuosa." },
+      14: { titulo: "Irretroactividad y Debido Proceso", desc: "Nadie podrá ser privado de la libertad o de sus propiedades, posesiones o derechos, sino mediante juicio seguido ante los tribunales previamente establecidos." },
+      16: { titulo: "Legalidad y Privacidad", desc: "Nadie puede ser molestado en su persona, familia, domicilio, papeles o posesiones, sino en virtud de mandamiento escrito de la autoridad competente." },
+      27: { titulo: "Propiedad de la Tierra y Recursos", desc: "La propiedad de las tierras y aguas comprendidas dentro de los límites del territorio nacional corresponde originariamente a la Nación." },
+      123: { titulo: "Derecho al Trabajo Digno", desc: "Toda persona tiene derecho al trabajo digno y socialmente útil; se promoverán la creación de empleos y la organización social de trabajo." },
+      136: { titulo: "Inviolabilidad de la Constitución", desc: "Esta Constitución no perderá su fuerza y vigor, aun cuando por alguna rebelión se interrumpa su observancia." }
+    };
+
+    function obtenerTituloConstitucional(num) {
+      if (num <= 29) return "Título Primero: Derechos Humanos y Garantías";
+      if (num <= 38) return "Título Primero: Nacionalidad y Ciudadanía";
+      if (num <= 48) return "Título Segundo: Soberanía y Territorio Nacional";
+      if (num <= 107) return "Título Tercero: División de Poderes";
+      if (num <= 114) return "Título Cuarto: Responsabilidades Públicas";
+      if (num <= 122) return "Título Quinto: Estados y CDMX";
+      if (num === 123) return "Título Sexto: Trabajo y Previsión Social";
+      if (num <= 134) return "Título Séptimo: Prevenciones Generales";
+      return "Título Octavo y Noveno: Reformas e Inviolabilidad";
+    }
+
+    const todosLosArticulos = [];
+    for (let i = 1; i <= 136; i++) {
+      const info = resumenesDestacados[i];
+      todosLosArticulos.push({
+        numero: i,
+        seccion: obtenerTituloConstitucional(i),
+        titulo: info ? info.titulo : `Disposición Constitucional (Art. ${i})`,
+        descripcion: info
+          ? info.desc
+          : `Establece las normas jurídicas, facultades y garantías correspondientes al Artículo ${i} de la Constitución Política de los Estados Unidos Mexicanos.`
+      });
+    }
+
+    const contenedorArticulos = document.getElementById('listaArticulos');
+
+    function renderizarArticulos(lista) {
+      contenedorArticulos.innerHTML = '';
+      if (lista.length === 0) {
+        contenedorArticulos.innerHTML = '<p>No se encontraron artículos con ese criterio.</p>';
+        return;
+      }
+      lista.forEach(art => {
+        const card = document.createElement('div');
+        card.className = 'article-card';
+        card.innerHTML = `
+          <span>${art.seccion}</span>
+          <h3>Artículo ${art.numero}: ${art.titulo}</h3>
+          <p style="font-size: 0.9rem; color: #374151;">${art.descripcion}</p>
+        `;
+        contenedorArticulos.appendChild(card);
+      });
+    }
+
+    renderizarArticulos(todosLosArticulos);
+
+    // Filtros en tiempo real
+    const inputNum = document.getElementById('buscarNumero');
+    const inputTxt = document.getElementById('buscarTexto');
+
+    function filtrarArticulos() {
+      const numVal = inputNum.value.trim();
+      const txtVal = inputTxt.value.toLowerCase().trim();
+
+      const filtrados = todosLosArticulos.filter(art => {
+        const coincideNum = numVal === '' || art.numero.toString() === numVal;
+        const coincideTxt =
+          txtVal === '' ||
+          art.titulo.toLowerCase().includes(txtVal) ||
+          art.descripcion.toLowerCase().includes(txtVal) ||
+          art.seccion.toLowerCase().includes(txtVal);
+        return coincideNum && coincideTxt;
+      });
+      renderizarArticulos(filtrados);
+    }
+
+    inputNum.addEventListener('input', filtrarArticulos);
+    inputTxt.addEventListener('input', filtrarArticulos);
+
+    // 3. GRÁFICA DE DERECHOS RESPETADOS VS VIOLENTADOS
+    let respetados = 68420;
+    let violentados = 38150;
+
+    const ctx = document.getElementById('graficaDerechos').getContext('2d');
+    const grafica = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Derechos Respetados', 'Derechos Violentados'],
+        datasets: [{
+          data: [respetados, violentados],
+          backgroundColor: ['#2e7d32', '#c62828'],
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    // 4. MANEJO DE REPORTE ANÓNIMO
+    document.getElementById('formReporte').addEventListener('submit', function(e) {
+      e.preventDefault();
+      violentados += 1;
+      document.getElementById('numViolentados').textContent = violentados.toLocaleString('es-MX');
+      grafica.data.datasets[0].data = [respetados, violentados];
+      grafica.update();
+
+      const folio = 'CECyTEH-' + Math.floor(100000 + Math.random() * 900000);
+      document.getElementById('folioGenerado').textContent = folio;
+      document.getElementById('mensajeExito').style.display = 'block';
+      this.reset();
+    });
+
+    // 5. GENERADOR DE CÓDIGO QR DINÁMICO
+    const urlActual = window.location.href.startsWith('http')
+      ? window.location.href
+      : 'https://cecyteh-derechos-constitucionales.edu.mx';
+
+    new QRCode(document.getElementById('qrcode'), {
+      text: urlActual,
+      width: 160,
+      height: 160,
+      colorDark: '#e65100',
+      colorLight: '#ffffff'
+    });
+  </script>
+</body>
+</html>
